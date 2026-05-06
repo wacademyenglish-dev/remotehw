@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLF LABS | Homework App</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { bgDark: '#2C221E', panelDark: '#3E312B', panelHover: '#4A3C35', textLight: '#E6D5C3', textMuted: '#A39281', accentAmber: '#D99B58', accentMatcha: '#8E9E7A', dangerRust: '#B85C4F' },
+                    fontFamily: { heading: ['Outfit', 'sans-serif'], body: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: #1B1512; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: 'Inter', sans-serif; }
+        #phone-frame { width: 375px; height: 812px; background: #2C221E; border-radius: 40px; border: 12px solid #000; overflow: hidden; position: relative; box-shadow: 0 20px 60px rgba(217,155,88,0.15); }
+        .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 150px; height: 30px; background: #000; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; z-index: 50; }
+        .fade-in { animation: fadeIn 0.3s ease-in forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+        /* Confetti */
+        .confetti { position: absolute; width: 8px; height: 8px; background-color: #D99B58; opacity: 0; }
+        @keyframes fall { 0% { opacity: 1; transform: translateY(-50px) rotate(0deg); } 100% { opacity: 0; transform: translateY(800px) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="phone-frame">
+        <div class="notch"></div>
+        
+        <!-- UI Header -->
+        <header class="pt-12 pb-4 px-6 bg-panelDark border-b border-panelHover flex justify-between items-center z-40 relative">
+            <div class="font-heading font-bold text-accentAmber text-sm tracking-widest">WOLF<span class="text-textLight">HW</span></div>
+            <div class="text-xs font-mono text-textMuted" id="q-counter">Q 1/15</div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="h-1 bg-bgDark w-full">
+            <div id="progress-bar" class="h-full bg-accentAmber transition-all duration-300 shadow-[0_0_8px_rgba(217,155,88,0.5)]" style="width: 0%"></div>
+        </div>
+
+        <!-- Main Content -->
+        <main id="app-content" class="p-6 h-[calc(100%-100px)] overflow-y-auto relative text-textLight">
+            <!-- Start Screen -->
+            <div id="screen-start" class="flex flex-col items-center justify-center h-full text-center fade-in">
+                <i class="fa-solid fa-mug-hot text-7xl text-accentAmber mb-6" style="text-shadow: 0 0 20px rgba(217,155,88,0.5);"></i>
+                <h1 class="font-heading text-3xl font-black mb-2 uppercase tracking-widest">The Remote Case</h1>
+                <p class="text-textMuted mb-10 text-sm">Homework Module A2<br>Comparatives & Superlatives</p>
+                <button onclick="startQuiz()" class="bg-accentAmber/20 text-accentAmber border border-accentAmber w-full py-4 rounded-xl font-bold font-heading tracking-widest uppercase text-lg shadow-lg hover:bg-accentAmber hover:text-bgDark transition-colors">START QUIZ</button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="screen-quiz" class="hidden flex-col h-full fade-in">
+                <div class="flex-1 flex flex-col justify-center">
+                    <p id="question-text" class="font-body text-2xl font-bold mb-8 text-center leading-snug"></p>
+                    <div id="options-container" class="flex flex-col gap-4">
+                        <!-- Options injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="screen-result" class="hidden flex-col items-center justify-center h-full text-center fade-in z-10 relative">
+                <div id="rank-icon" class="text-7xl mb-4 text-accentAmber" style="text-shadow: 0 0 20px rgba(217,155,88,0.4);"></div>
+                <h2 class="font-heading text-5xl font-black mb-2 text-textLight" id="final-score"></h2>
+                <p class="text-textMuted font-mono mb-8 uppercase tracking-widest text-sm" id="rank-title"></p>
+                <div class="bg-panelDark p-5 rounded-2xl w-full border border-panelHover mb-8 shadow-inner">
+                    <p class="text-sm text-textLight leading-relaxed">Barista Note:<br>Use <span class="text-accentAmber font-bold">-er / more</span> to compare 2 things.<br>Use <span class="text-accentMatcha font-bold">the -est / the most</span> for the top 1.</p>
+                </div>
+                <button onclick="location.reload()" class="bg-panelHover border border-textMuted text-textMuted w-full py-4 rounded-xl font-bold font-heading tracking-widest uppercase">RETRY QUIZ</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "A cabin is _____ than a big city.", o: ["quieter", "more quiet", "quiet"], a: 0 },
+            { q: "London is one of _____ cities in the world.", o: ["the most big", "the biggest", "bigger"], a: 1 },
+            { q: "The Wi-Fi here is _____ than in my apartment.", o: ["badder", "more bad", "worse"], a: 2 },
+            { q: "This is _____ beautiful view I have ever seen.", o: ["the more", "the most", "most"], a: 1 },
+            { q: "My new job is _____ stressful than my old one.", o: ["more", "most", "much"], a: 0 },
+            { q: "The food in the country is _____ than in London.", o: ["cheaper", "more cheap", "the cheapest"], a: 0 },
+            { q: "Who is _____ student in the class?", o: ["better", "the best", "goodest"], a: 1 },
+            { q: "A bicycle is _____ than a car.", o: ["slowest", "more slow", "slower"], a: 2 },
+            { q: "This restaurant is expensive, but that one is _____.", o: ["expensiver", "more expensive", "most expensive"], a: 1 },
+            { q: "Today is _____ day of the year!", o: ["the hottest", "hotter", "the most hot"], a: 0 },
+            { q: "I think dogs are _____ than cats.", o: ["gooder", "better", "best"], a: 1 },
+            { q: "Which mountain is _____ in the world?", o: ["higher", "highest", "the highest"], a: 2 },
+            { q: "The air in the mountains is _____.", o: ["cleaner", "more clean", "the clean"], a: 0 },
+            { q: "This test was _____ than the last one.", o: ["more easy", "easier", "easiest"], a: 1 },
+            { q: "It is _____ movie I have ever watched.", o: ["the most boring", "more boring", "the boringest"], a: 0 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function startQuiz() {
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('screen-quiz').style.display = 'flex';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('q-counter').innerText = `Q ${currentQ + 1}/${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQ) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            q.o.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full bg-panelDark border border-panelHover text-left p-5 rounded-xl text-lg hover:border-accentAmber transition-colors';
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(idx, q.a, btn, optsContainer);
+                optsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selected, correct, btn, container) {
+            Array.from(container.children).forEach(b => b.disabled = true);
+            
+            if (selected === correct) {
+                btn.classList.add('bg-accentMatcha', 'border-accentMatcha', 'text-bgDark', 'font-bold');
+                score++;
+            } else {
+                btn.classList.add('bg-dangerRust', 'border-dangerRust', 'text-bgDark');
+                container.children[correct].classList.add('border-accentMatcha', 'text-accentMatcha');
+            }
+
+            setTimeout(() => {
+                currentQ++;
+                if (currentQ < questions.length) {
+                    document.getElementById('screen-quiz').classList.remove('fade-in');
+                    void document.getElementById('screen-quiz').offsetWidth; 
+                    document.getElementById('screen-quiz').classList.add('fade-in');
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1200);
+        }
+
+        function showResults() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            document.getElementById('screen-result').style.display = 'flex';
+            document.getElementById('progress-bar').style.width = '100%';
+            
+            document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+            
+            let rank, icon;
+            if (score === 15) { rank = 'THE BEST ARCHITECT'; icon = '<i class="fa-solid fa-house-chimney"></i>'; spawnConfetti(); }
+            else if (score >= 10) { rank = 'BETTER THAN MOST'; icon = '<i class="fa-solid fa-mug-hot text-accentAmber"></i>'; }
+            else { rank = 'THE SLOWEST WI-FI'; icon = '<i class="fa-solid fa-wifi text-textMuted"></i>'; }
+            
+            document.getElementById('rank-title').innerText = rank;
+            document.getElementById('rank-icon').innerHTML = icon;
+        }
+
+        function spawnConfetti() {
+            const container = document.getElementById('screen-result');
+            const colors = ['#D99B58', '#8E9E7A', '#E6D5C3'];
+            for(let i=0; i<40; i++) {
+                let conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + '%';
+                conf.style.animation = `fall ${Math.random() * 2 + 1}s linear forwards`;
+                conf.style.animationDelay = Math.random() * 2 + 's';
+                conf.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+                container.appendChild(conf);
+            }
+        }
+    </script>
+</body>
+</html>
